@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 public class OrderService {
@@ -96,7 +97,7 @@ public class OrderService {
         order.setBuyer(buyer);
         order.setShippingAddress(address);
         order.setPaymentMethod(request.paymentMethod());
-        order.setPaymentStatus("PAID");
+        order.setPaymentStatus("PENDING");
         order.setOverallStatus(OrderStatus.PLACED);
         order.setShippingAmount(BigDecimal.ZERO);
 
