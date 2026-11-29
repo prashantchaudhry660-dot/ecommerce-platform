@@ -5,7 +5,6 @@ import {
   CreditCard,
   MapPin,
   CheckCircle2,
-  Lock,
   ArrowRight,
   AlertTriangle,
   Plus,
