@@ -1,0 +1,23 @@
+# Vercel builds this OCI image and routes HTTP requests to the container.
+# The Spring Boot server listens on Vercel's PORT (80 by default).
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
+WORKDIR /app
+
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+
+COPY src ./src
+RUN mvn -B clean package -DskipTests
+
+FROM eclipse-temurin:17-jre-jammy
+WORKDIR /app
+
+RUN addgroup --system spring && adduser --system spring --ingroup spring
+USER spring:spring
+
+COPY --from=builder /app/target/*.jar app.jar
+
+ENV PORT=80
+EXPOSE 80
+
+ENTRYPOINT ["sh", "-c", "exec java -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/./urandom -jar app.jar"]

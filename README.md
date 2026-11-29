@@ -68,13 +68,16 @@ docker compose up -d
 
 ```bash
 cd backend
+export JWT_SECRET="$(openssl rand -hex 32)"
+export ADMIN_PASSWORD="choose-a-strong-local-password"
+export PORT=8080
 ./mvnw spring-boot:run
 ```
 *(Backend launches at `http://localhost:8080`. Flyway automatically migrates database schema on boot and initializes the administrative credentials.)*
 
-**Default Admin Credentials (generated securely at startup):**
-- **Email**: `admin@passu.com` (or `admin@cartly.com`)
-- **Password**: `Admin@Passu2025!` (or `Admin@Cartly2025!`)
+**Initial Admin Credentials:**
+- **Email**: `ADMIN_EMAIL` (defaults to `admin@passu.com`)
+- **Password**: Set `ADMIN_PASSWORD` in your environment before starting the backend. No default password is shipped.
 
 ---
 
@@ -86,6 +89,10 @@ npm install
 npm run dev
 ```
 *(Frontend is available at `http://localhost:5173` with automated proxying to the Spring Boot backend on port 8080.)*
+
+---
+
+For cloud deployment (Vercel container + managed MySQL), see [DEPLOYMENT.md](DEPLOYMENT.md). Never commit real database credentials, JWT signing keys, or administrator passwords.
 
 ---
 
