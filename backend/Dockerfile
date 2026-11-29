@@ -18,10 +18,6 @@ RUN mvn clean package -DskipTests -B
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 
-# Run as non-privileged system user for container security
-RUN addgroup --system spring && adduser --system spring --ingroup spring
-USER spring:spring
-
 # Copy repackaged runnable jar from build stage
 COPY --from=builder /app/target/*.jar app.jar
 
@@ -29,5 +25,6 @@ COPY --from=builder /app/target/*.jar app.jar
 ENV PORT=8080
 EXPOSE ${PORT}
 
-# Launch Spring Boot with optimized JVM flags
+# Launch Spring Boot on the port supplied by Vercel. Vercel currently assigns port 80,
+# which is a privileged port and cannot be bound by the non-root spring user above.
 ENTRYPOINT ["sh", "-c", "java -Djava.security.egd=file:/dev/./urandom -jar app.jar"]
