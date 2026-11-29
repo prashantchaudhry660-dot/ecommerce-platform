@@ -31,7 +31,13 @@ public class Order {
     private String paymentMethod;
 
     @Column(name = "payment_status", nullable = false, length = 50)
-    private String paymentStatus = "PAID";
+    private String paymentStatus = "PENDING";
+
+    @Column(name = "razorpay_order_id", length = 100)
+    private String razorpayOrderId;
+
+    @Column(name = "razorpay_payment_id", length = 100)
+    private String razorpayPaymentId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "overall_status", nullable = false, length = 50)
@@ -127,6 +133,14 @@ public class Order {
     public void setPaymentStatus(String paymentStatus) {
         this.paymentStatus = paymentStatus;
     }
+
+    public String getRazorpayOrderId() { return razorpayOrderId; }
+
+    public void setRazorpayOrderId(String razorpayOrderId) { this.razorpayOrderId = razorpayOrderId; }
+
+    public String getRazorpayPaymentId() { return razorpayPaymentId; }
+
+    public void setRazorpayPaymentId(String razorpayPaymentId) { this.razorpayPaymentId = razorpayPaymentId; }
 
     public OrderStatus getOverallStatus() {
         return overallStatus;
