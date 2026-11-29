@@ -16,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/buyer")
@@ -41,6 +42,29 @@ public class BuyerController {
     ) {
         String ip = servletRequest.getRemoteAddr();
         return ResponseEntity.ok(orderService.checkout(buyer, request, ip));
+    }
+
+
+    @PostMapping("/orders/{id}/razorpay-order")
+    @Operation(summary = "Create a Razorpay order for an unpaid Cartly order")
+    public ResponseEntity<Map<String, Object>> createRazorpayOrder(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User buyer
+    ) {
+        return ResponseEntity.ok(orderService.createRazorpayOrder(id, buyer));
+    }
+
+    @PostMapping("/orders/{id}/razorpay-verify")
+    @Operation(summary = "Verify Razorpay payment signature and mark the order paid")
+    public ResponseEntity<OrderDtos.OrderResponseDto> verifyRazorpayPayment(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User buyer,
+            @RequestBody Map<String, String> payload
+    ) {
+        return ResponseEntity.ok(orderService.verifyRazorpayPayment(
+                id, buyer, payload.get("razorpay_order_id"),
+                payload.get("razorpay_payment_id"), payload.get("razorpay_signature")
+        ));
     }
 
     @GetMapping("/orders")
