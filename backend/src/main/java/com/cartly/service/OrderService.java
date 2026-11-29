@@ -20,7 +20,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Value;
 
 @Service
 public class OrderService {
@@ -102,7 +101,6 @@ public class OrderService {
         order.setPaymentMethod(request.paymentMethod());
         order.setPaymentStatus("PENDING");
         order.setOverallStatus(OrderStatus.PLACED);
-        order.setShippingAmount(BigDecimal.ZERO);
 
         BigDecimal totalAmount = BigDecimal.ZERO;
         List<OrderItem> orderItems = new ArrayList<>();
@@ -151,7 +149,10 @@ public class OrderService {
             involvedSellerIds.add(product.getSeller().getId());
         }
 
-        order.setTotalAmount(totalAmount);
+        BigDecimal shippingAmount = totalAmount.compareTo(new BigDecimal("2000.00")) >= 0
+                ? BigDecimal.ZERO : new BigDecimal("150.00");
+        order.setShippingAmount(shippingAmount);
+        order.setTotalAmount(totalAmount.add(shippingAmount));
         order.setItems(orderItems);
 
         Order savedOrder = orderRepository.save(order);
