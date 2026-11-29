@@ -32,6 +32,7 @@ public class OrderService {
     private final AddressRepository addressRepository;
     private final ActivityLogService activityLogService;
     private final SseNotificationService sseNotificationService;
+    private final RazorpayService razorpayService;
 
     public OrderService(
             OrderRepository orderRepository,
@@ -40,7 +41,8 @@ public class OrderService {
             ProductRepository productRepository,
             AddressRepository addressRepository,
             ActivityLogService activityLogService,
-            SseNotificationService sseNotificationService
+            SseNotificationService sseNotificationService,
+            RazorpayService razorpayService
     ) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
@@ -49,6 +51,7 @@ public class OrderService {
         this.addressRepository = addressRepository;
         this.activityLogService = activityLogService;
         this.sseNotificationService = sseNotificationService;
+        this.razorpayService = razorpayService;
     }
 
     /**
@@ -200,6 +203,52 @@ public class OrderService {
         }
 
         return responseDto;
+    }
+
+
+    @Transactional
+    public Map<String, Object> createRazorpayOrder(Long orderId, User buyer) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        if (!order.getBuyer().getId().equals(buyer.getId())) {
+            throw new ForbiddenException("Unauthorized to pay for this order.");
+        }
+        if (!"RAZORPAY".equalsIgnoreCase(order.getPaymentMethod())) {
+            throw new BadRequestException("This order is not configured for online payment.");
+        }
+        if ("PAID".equalsIgnoreCase(order.getPaymentStatus())) {
+            throw new BadRequestException("This order has already been paid.");
+        }
+        Map<String, Object> gatewayOrder = razorpayService.createOrder(order);
+        order.setRazorpayOrderId((String) gatewayOrder.get("razorpayOrderId"));
+        orderRepository.save(order);
+        return gatewayOrder;
+    }
+
+    @Transactional
+    public OrderDtos.OrderResponseDto verifyRazorpayPayment(
+            Long orderId, User buyer, String razorpayOrderId, String razorpayPaymentId, String signature
+    ) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        if (!order.getBuyer().getId().equals(buyer.getId())) {
+            throw new ForbiddenException("Unauthorized to verify payment for this order.");
+        }
+        if ("PAID".equalsIgnoreCase(order.getPaymentStatus())
+                && Objects.equals(order.getRazorpayPaymentId(), razorpayPaymentId)) {
+            return toResponseDto(order);
+        }
+        if (order.getRazorpayOrderId() == null || !order.getRazorpayOrderId().equals(razorpayOrderId)) {
+            throw new BadRequestException("Razorpay order does not match this Cartly order.");
+        }
+        if (razorpayPaymentId == null || razorpayPaymentId.isBlank()
+                || !razorpayService.verifySignature(razorpayOrderId, razorpayPaymentId, signature)) {
+            throw new BadRequestException("Payment verification failed. Your order is still unpaid.");
+        }
+        order.setRazorpayPaymentId(razorpayPaymentId);
+        order.setPaymentStatus("PAID");
+        orderRepository.save(order);
+        return toResponseDto(order);
     }
 
     @Transactional(readOnly = true)
