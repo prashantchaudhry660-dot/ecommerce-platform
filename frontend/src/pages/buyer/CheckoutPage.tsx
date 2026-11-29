@@ -17,6 +17,39 @@ import { api } from '../../api/client';
 import { Address } from '../../types';
 import { toast } from 'sonner';
 
+type RazorpayCheckoutResponse = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+type RazorpayOptions = {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  handler: (response: RazorpayCheckoutResponse) => void | Promise<void>;
+  modal: { ondismiss: () => void };
+  theme: { color: string };
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayOptions) => { open: () => void };
+  }
+}
+
+const loadRazorpayScript = () => new Promise<boolean>((resolve) => {
+  if (window.Razorpay) return resolve(true);
+  const script = document.createElement('script');
+  script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+  script.onload = () => resolve(true);
+  script.onerror = () => resolve(false);
+  document.body.appendChild(script);
+});
+
 export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
   const { items, getSubtotal, clearCart } = useCartStore();
@@ -36,8 +69,7 @@ export const CheckoutPage: React.FC = () => {
   const [newPostal, setNewPostal] = useState('560001');
 
   // Payment Selection
-  const [paymentMethod, setPaymentMethod] = useState<'CREDIT_CARD' | 'UPI' | 'NET_BANKING'>('CREDIT_CARD');
-  const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8892');
+  const [paymentMethod, setPaymentMethod] = useState<'RAZORPAY' | 'COD'>('RAZORPAY');
   const [loading, setLoading] = useState(false);
   const [stockError, setStockError] = useState<string | null>(null);
 
@@ -77,45 +109,49 @@ export const CheckoutPage: React.FC = () => {
   const handlePlaceOrder = async () => {
     setLoading(true);
     setStockError(null);
-
     const payload: any = {
       items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       paymentMethod,
     };
-
     if (showNewAddress || !selectedAddressId) {
-      payload.newAddress = {
-        fullName: newFullName,
-        phone: newPhone,
-        addressLine1: newLine1,
-        city: newCity,
-        state: newState,
-        postalCode: newPostal,
-        country: 'India',
-        isDefault: true,
-      };
-    } else {
-      payload.addressId = selectedAddressId;
-    }
-
+      payload.newAddress = { fullName: newFullName, phone: newPhone, addressLine1: newLine1, city: newCity, state: newState, postalCode: newPostal, country: 'India', isDefault: true };
+    } else { payload.addressId = selectedAddressId; }
     try {
       const order = await api.buyer.checkout(payload);
-      clearCart();
-      toast.success('Order placed successfully!');
-      navigate(`/order-success/${order.id}`, { state: { order } });
+      if (paymentMethod === 'COD') {
+        clearCart();
+        toast.success('Order placed. Pay when it arrives.');
+        navigate(`/order-success/${order.id}`, { state: { order } });
+        return;
+      }
+      const gatewayOrder = await api.buyer.createRazorpayOrder(order.id);
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) { toast.error('Payment window could not load. Your order is still unpaid.'); return; }
+      await new Promise<void>((resolve) => {
+        const checkout = new window.Razorpay!({
+          key: gatewayOrder.keyId, amount: gatewayOrder.amount, currency: gatewayOrder.currency,
+          name: 'Cartly', description: `Payment for order ${order.orderNumber}`, order_id: gatewayOrder.razorpayOrderId,
+          theme: { color: '#8b5cf6' },
+          modal: { ondismiss: () => { toast.error('Payment was cancelled. Your order remains unpaid.'); resolve(); } },
+          handler: async (response) => {
+            try {
+              const paidOrder = await api.buyer.verifyRazorpayPayment(order.id, response);
+              clearCart();
+              toast.success('Payment verified. Order placed successfully!');
+              navigate(`/order-success/${paidOrder.id}`, { state: { order: paidOrder } });
+            } catch (verificationError: any) {
+              toast.error(verificationError.response?.data?.message || 'Payment verification failed. Your order is still unpaid.');
+            } finally { resolve(); }
+          },
+        });
+        checkout.open();
+      });
     } catch (err: any) {
       if (err.response?.status === 409) {
-        // Insufficient stock error!
         const msg = err.response.data.message || 'One or more items in your cart is no longer available in the requested quantity.';
-        setStockError(msg);
-        toast.error('Stock Unavailable', { description: msg, duration: 8000 });
-      } else {
-        const msg = err.response?.data?.message || 'Checkout failed. Please try again.';
-        toast.error(msg);
-      }
-    } finally {
-      setLoading(false);
-    }
+        setStockError(msg); toast.error('Stock Unavailable', { description: msg, duration: 8000 });
+      } else { toast.error(err.response?.data?.message || 'Checkout failed. Please try again.'); }
+    } finally { setLoading(false); }
   };
 
   return (
@@ -358,87 +394,20 @@ export const CheckoutPage: React.FC = () => {
           {step === 3 && (
             <div className="p-6 rounded-3xl bg-card border border-border/80 space-y-6 shadow-sm">
               <h2 className="text-lg font-bold font-display text-foreground flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-primary" /> Simulated Secure Payment
+                <CreditCard className="w-5 h-5 text-primary" /> Payment Method
               </h2>
 
-              <div className="grid grid-cols-3 gap-3 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('CREDIT_CARD')}
-                  className={`p-3.5 rounded-2xl border font-bold flex flex-col items-center gap-1.5 transition-all ${
-                    paymentMethod === 'CREDIT_CARD'
-                      ? 'border-primary bg-primary/10 text-primary shadow-sm'
-                      : 'border-border bg-surface-100 dark:bg-surface-200/40 text-muted-foreground'
-                  }`}
-                >
-                  <CreditCard className="w-5 h-5" />
-                  <span>Card</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('UPI')}
-                  className={`p-3.5 rounded-2xl border font-bold flex flex-col items-center gap-1.5 transition-all ${
-                    paymentMethod === 'UPI'
-                      ? 'border-primary bg-primary/10 text-primary shadow-sm'
-                      : 'border-border bg-surface-100 dark:bg-surface-200/40 text-muted-foreground'
-                  }`}
-                >
-                  <span className="font-extrabold text-sm font-mono">UPI</span>
-                  <span>Instant Pay</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('NET_BANKING')}
-                  className={`p-3.5 rounded-2xl border font-bold flex flex-col items-center gap-1.5 transition-all ${
-                    paymentMethod === 'NET_BANKING'
-                      ? 'border-primary bg-primary/10 text-primary shadow-sm'
-                      : 'border-border bg-surface-100 dark:bg-surface-200/40 text-muted-foreground'
-                  }`}
-                >
-                  <Lock className="w-5 h-5" />
-                  <span>Net Banking</span>
-                </button>
-              </div>
-
-              {paymentMethod === 'CREDIT_CARD' && (
-                <div className="p-4 rounded-2xl bg-surface-100 dark:bg-surface-200/50 border border-border space-y-3 text-xs">
-                  <div>
-                    <label className="block font-semibold text-muted-foreground mb-1">Simulated Card</label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={cardNumber}
-                      className="w-full px-3 py-2 rounded-xl bg-card border border-border text-foreground font-mono"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-semibold text-muted-foreground mb-1">Expiry</label>
-                      <input
-                        type="text"
-                        readOnly
-                        value="12/28"
-                        className="w-full px-3 py-2 rounded-xl bg-card border border-border text-foreground font-mono"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-semibold text-muted-foreground mb-1">CVV</label>
-                      <input
-                        type="password"
-                        readOnly
-                        value="999"
-                        className="w-full px-3 py-2 rounded-xl bg-card border border-border text-foreground font-mono"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 flex items-center gap-2">
+              <div className="grid grid-cols-2 gap-3 text-xs">
+  <button type="button" onClick={() => setPaymentMethod('RAZORPAY')} className={`p-4 rounded-2xl border font-bold flex flex-col items-center gap-2 transition-all ${paymentMethod === 'RAZORPAY' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-surface-100 dark:bg-surface-200/40 text-muted-foreground'}`}>
+    <CreditCard className="w-5 h-5" /><span>Pay Online</span><span className="text-[10px] font-medium">UPI · Cards · Net Banking</span>
+  </button>
+  <button type="button" onClick={() => setPaymentMethod('COD')} className={`p-4 rounded-2xl border font-bold flex flex-col items-center gap-2 transition-all ${paymentMethod === 'COD' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-surface-100 dark:bg-surface-200/40 text-muted-foreground'}`}>
+    <Store className="w-5 h-5" /><span>Cash on Delivery</span><span className="text-[10px] font-medium">Pay when delivered</span>
+  </button>
+</div>
+<div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>Sandbox payment active. No real card will be charged.</span>
+                <span>Secure Razorpay checkout. Cartly verifies your payment before marking the order paid.</span>
               </div>
 
               <div className="flex gap-3">
@@ -459,7 +428,7 @@ export const CheckoutPage: React.FC = () => {
                     <span>Verifying Stock & Deducting...</span>
                   ) : (
                     <>
-                      <span>Authorize Payment & Place Order (₹{total.toFixed(2)})</span>
+                      <span>{paymentMethod === 'COD' ? 'Place COD Order' : `Pay Securely (₹${total.toFixed(2)})`}</span>
                       <CheckCircle2 className="w-4 h-4" />
                     </>
                   )}
