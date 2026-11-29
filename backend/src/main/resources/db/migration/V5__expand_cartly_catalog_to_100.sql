@@ -19,7 +19,7 @@ SELECT 'laptop-stand-aluminium' AS slug, 'Adjustable Aluminium Laptop Stand' AS 
 UNION ALL
 SELECT 'portable-ssd-1tb' AS slug, 'Portable SSD 1TB' AS name, 'Pocket-sized solid state drive for fast everyday file transfers and backups.' AS description, 5499.00 AS price, 6999.00 AS original_price, 'Electronics' AS category, 'CR-PORTABLE-SSD-1TB' AS sku, 12 AS stock, 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
-SELECT 'smartphone-tripod' AS slug, 'Flexible Smartphone Tripod' AS name, 'Adjustable phone tripod for video calls, content and hands-free viewing.' AS description, 699.00 AS price, 1099.00 AS original_price, 'Electronics' AS category, 'CR-SMARTPHONE-TRIPOD' AS sku, 35 AS stock, 'https://images.unsplash.com/photo- tripod?auto=format&fit=crop&w=900&q=85' AS image_url
+SELECT 'smartphone-tripod' AS slug, 'Flexible Smartphone Tripod' AS name, 'Adjustable phone tripod for video calls, content and hands-free viewing.' AS description, 699.00 AS price, 1099.00 AS original_price, 'Electronics' AS category, 'CR-SMARTPHONE-TRIPOD' AS sku, 35 AS stock, 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
 SELECT 'desk-led-light' AS slug, 'USB LED Desk Light' AS name, 'Compact LED desk light with adjustable angle for study and work.' AS description, 599.00 AS price, 899.00 AS original_price, 'Electronics' AS category, 'CR-DESK-LED-LIGHT' AS sku, 26 AS stock, 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
@@ -51,7 +51,7 @@ SELECT 'mens-formal-derby' AS slug, 'Men''s Formal Derby Shoes' AS name, 'Classi
 UNION ALL
 SELECT 'foam-house-slippers' AS slug, 'Memory Foam House Slippers' AS name, 'Soft cushioned indoor slippers for relaxed comfort at home.' AS description, 399.00 AS price, 699.00 AS original_price, 'Footwear' AS category, 'CR-FOAM-HOUSE-SLIPPERS' AS sku, 42 AS stock, 'https://images.unsplash.com/photo-1616406432452-07bc5938759d?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
-SELECT 'everyday-backless-clogs' AS slug, 'Everyday Comfort Clogs' AS name, 'Lightweight easy-clean clogs for home, garden and quick errands.' AS description, 599.00 AS price, 999.00 AS original_price, 'Footwear' AS category, 'CR-EVERYDAY-BACKLESS-CLOGS' AS sku, 27 AS stock, 'https://images.unsplash.com/photo- sandal?auto=format&fit=crop&w=900&q=85' AS image_url
+SELECT 'everyday-backless-clogs' AS slug, 'Everyday Comfort Clogs' AS name, 'Lightweight easy-clean clogs for home, garden and quick errands.' AS description, 599.00 AS price, 999.00 AS original_price, 'Footwear' AS category, 'CR-EVERYDAY-BACKLESS-CLOGS' AS sku, 27 AS stock, 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
 SELECT 'ceramic-planter-set' AS slug, 'Ceramic Mini Planter Set' AS name, 'Set of decorative ceramic planters for desks, shelves and windowsills.' AS description, 699.00 AS price, 1099.00 AS original_price, 'Home & Living' AS category, 'CR-CERAMIC-PLANTER-SET' AS sku, 19 AS stock, 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
@@ -83,7 +83,7 @@ SELECT 'foam-roller-fitness' AS slug, 'Textured Fitness Foam Roller' AS name, 'R
 UNION ALL
 SELECT 'adjustable-dumbbell-5kg' AS slug, 'Adjustable Hand Weight Set' AS name, 'Compact adjustable hand weights for simple home workouts.' AS description, 1499.00 AS price, 2299.00 AS original_price, 'Sports & Fitness' AS category, 'CR-ADJUSTABLE-DUMBBELL-5KG' AS sku, 12 AS stock, 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
-SELECT 'sports-duffel-bag' AS slug, 'Sports Gym Duffel Bag' AS name, 'Roomy carry bag with space for gym clothes and daily essentials.' AS description, 999.00 AS price, 1599.00 AS original_price, 'Sports & Fitness' AS category, 'CR-SPORTS-DUFFEL-BAG' AS sku, 20 AS stock, 'https://images.unsplash.com/photo- sport?auto=format&fit=crop&w=900&q=85' AS image_url
+SELECT 'sports-duffel-bag' AS slug, 'Sports Gym Duffel Bag' AS name, 'Roomy carry bag with space for gym clothes and daily essentials.' AS description, 999.00 AS price, 1599.00 AS original_price, 'Sports & Fitness' AS category, 'CR-SPORTS-DUFFEL-BAG' AS sku, 20 AS stock, 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
 SELECT 'yoga-block-pair' AS slug, 'Yoga Block Pair' AS name, 'Supportive foam yoga blocks for balance, stretching and home practice.' AS description, 399.00 AS price, 649.00 AS original_price, 'Sports & Fitness' AS category, 'CR-YOGA-BLOCK-PAIR' AS sku, 28 AS stock, 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
@@ -127,7 +127,7 @@ SELECT 'laptop-stand-aluminium' AS slug, 'https://images.unsplash.com/photo-1527
 UNION ALL
 SELECT 'portable-ssd-1tb' AS slug, 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
-SELECT 'smartphone-tripod' AS slug, 'https://images.unsplash.com/photo- tripod?auto=format&fit=crop&w=900&q=85' AS image_url
+SELECT 'smartphone-tripod' AS slug, 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
 SELECT 'desk-led-light' AS slug, 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
@@ -159,7 +159,7 @@ SELECT 'mens-formal-derby' AS slug, 'https://images.unsplash.com/photo-161425236
 UNION ALL
 SELECT 'foam-house-slippers' AS slug, 'https://images.unsplash.com/photo-1616406432452-07bc5938759d?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
-SELECT 'everyday-backless-clogs' AS slug, 'https://images.unsplash.com/photo- sandal?auto=format&fit=crop&w=900&q=85' AS image_url
+SELECT 'everyday-backless-clogs' AS slug, 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
 SELECT 'ceramic-planter-set' AS slug, 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
@@ -191,7 +191,7 @@ SELECT 'foam-roller-fitness' AS slug, 'https://images.unsplash.com/photo-1517836
 UNION ALL
 SELECT 'adjustable-dumbbell-5kg' AS slug, 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
-SELECT 'sports-duffel-bag' AS slug, 'https://images.unsplash.com/photo- sport?auto=format&fit=crop&w=900&q=85' AS image_url
+SELECT 'sports-duffel-bag' AS slug, 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
 SELECT 'yoga-block-pair' AS slug, 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=85' AS image_url
 UNION ALL
