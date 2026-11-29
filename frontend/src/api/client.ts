@@ -145,6 +145,8 @@ export const api = {
       apiClient.post<AuthResponse>('/auth/login', credentials).then((res) => res.data),
     register: (payload: { email: string; password: string; fullName: string; role: 'SELLER' | 'BUYER' }) =>
       apiClient.post<AuthResponse>('/auth/register', payload).then((res) => res.data),
+    updateProfilePhoto: (avatarUrl: string) =>
+      apiClient.put<User>('/auth/profile-photo', { avatarUrl }).then((res) => res.data),
     getMe: () => apiClient.get<User>('/auth/me').then((res) => res.data),
   },
   public: {

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Avatar } from './Avatar';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -138,9 +139,7 @@ export const Navbar: React.FC = () => {
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-2xl bg-surface-100 dark:bg-surface-200 border border-border text-xs font-semibold text-foreground hover:border-primary/50 transition-colors"
                 >
-                  <div className="w-6 h-6 rounded-xl bg-primary/20 text-primary flex items-center justify-center font-bold">
-                    {user.fullName.charAt(0).toUpperCase()}
-                  </div>
+                  <Avatar name={user.fullName} src={user.avatarUrl} className="w-6 h-6 rounded-xl" />
                   <span className="hidden md:inline max-w-[100px] truncate">{user.fullName}</span>
                 </button>
 

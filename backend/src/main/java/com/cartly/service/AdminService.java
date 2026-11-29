@@ -66,7 +66,8 @@ public class AdminService {
                 u.getFullName(),
                 u.getRole(),
                 u.getStatus(),
-                u.getCreatedAt()
+                u.getCreatedAt(),
+                u.getAvatarUrl()
         )));
     }
 
@@ -98,7 +99,8 @@ public class AdminService {
                 saved.getFullName(),
                 saved.getRole(),
                 saved.getStatus(),
-                saved.getCreatedAt()
+                saved.getCreatedAt(),
+                saved.getAvatarUrl()
         );
     }
 
@@ -138,7 +140,8 @@ public class AdminService {
                 saved.getFullName(),
                 saved.getRole(),
                 saved.getStatus(),
-                saved.getCreatedAt()
+                saved.getCreatedAt(),
+                saved.getAvatarUrl()
         );
     }
 

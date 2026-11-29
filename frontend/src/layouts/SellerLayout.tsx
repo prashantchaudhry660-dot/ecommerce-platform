@@ -19,6 +19,8 @@ import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { useSellerOrderStream } from '../hooks/useSse';
 import { toast } from 'sonner';
+import { Avatar } from '../components/Avatar';
+import { ProfilePhotoEditor } from '../components/ProfilePhotoEditor';
 
 export const SellerLayout: React.FC = () => {
   const location = useLocation();
@@ -92,8 +94,14 @@ export const SellerLayout: React.FC = () => {
           {/* Store Info Pill */}
           {!collapsed && (
             <div className="px-4 py-3 m-3 rounded-2xl bg-surface-100 dark:bg-surface-200/60 border border-border/80">
-              <p className="text-xs font-bold text-foreground truncate">{user?.fullName}</p>
-              <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+              <div className="flex items-center gap-2">
+                <Avatar name={user?.fullName || '?'} src={user?.avatarUrl} className="w-9 h-9 rounded-xl" />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-foreground truncate">{user?.fullName}</p>
+                  <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+                </div>
+              </div>
+              <ProfilePhotoEditor />
               <div className="mt-2 flex items-center gap-1.5 text-[10px] text-emerald-500 font-semibold">
                 <Radio className="w-3 h-3 animate-pulse" />
                 <span>SSE Stream Connected</span>

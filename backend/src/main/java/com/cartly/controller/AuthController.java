@@ -50,6 +50,18 @@ public class AuthController {
         return ResponseEntity.ok(authService.refreshToken(request));
     }
 
+    @PutMapping("/profile-photo")
+    @Operation(summary = "Set or clear the current user's profile photo URL")
+    public ResponseEntity<AuthDtos.UserDto> updateProfilePhoto(
+            @AuthenticationPrincipal User user,
+            @Valid @RequestBody AuthDtos.ProfilePhotoRequest request
+    ) {
+        if (user == null) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok(authService.updateProfilePhoto(user, request.avatarUrl()));
+    }
+
     @GetMapping("/me")
     @Operation(summary = "Get current authenticated user profile")
     public ResponseEntity<AuthDtos.UserDto> getCurrentUser(@AuthenticationPrincipal User user) {

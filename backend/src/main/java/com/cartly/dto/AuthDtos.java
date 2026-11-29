@@ -46,7 +46,13 @@ public class AuthDtos {
             String fullName,
             UserRole role,
             UserStatus status,
-            LocalDateTime createdAt
+            LocalDateTime createdAt,
+            String avatarUrl
+    ) {}
+
+    public record ProfilePhotoRequest(
+            @Size(max = 2000, message = "Photo URL is too long")
+            String avatarUrl
     ) {}
 
     public record AuthResponse(

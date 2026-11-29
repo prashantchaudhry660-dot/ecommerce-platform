@@ -18,6 +18,8 @@ import { Order, WishlistItem, Address, PaymentMethod, RecentlyViewedItem } from 
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
 import { toast } from 'sonner';
+import { Avatar } from '../../components/Avatar';
+import { ProfilePhotoEditor } from '../../components/ProfilePhotoEditor';
 
 export const BuyerAccountPage: React.FC = () => {
   const { user } = useAuthStore();
@@ -104,12 +106,11 @@ export const BuyerAccountPage: React.FC = () => {
       {/* Profile Overview Card */}
       <div className="p-6 sm:p-8 rounded-4xl bg-gradient-to-r from-surface-100 to-card border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-3xl bg-primary/20 text-primary flex items-center justify-center text-2xl font-black font-display shadow-md">
-            {user?.fullName.charAt(0).toUpperCase()}
-          </div>
+          <Avatar name={user?.fullName || '?'} src={user?.avatarUrl} className="w-16 h-16 rounded-3xl text-2xl font-black font-display shadow-md" />
           <div>
             <h1 className="text-2xl font-extrabold font-display text-foreground">{user?.fullName}</h1>
             <p className="text-xs text-muted-foreground">{user?.email}</p>
+            <ProfilePhotoEditor />
             <div className="mt-2 flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-primary/10 text-primary">
                 Collector Account

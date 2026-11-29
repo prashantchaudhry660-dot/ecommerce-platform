@@ -127,7 +127,24 @@ public class AuthService {
                 user.getFullName(),
                 user.getRole(),
                 user.getStatus(),
-                user.getCreatedAt()
+                user.getCreatedAt(),
+                user.getAvatarUrl()
         );
+    }
+
+    /**
+     * Saves (or clears, when blank) the profile photo of the given user.
+     * Only http(s) URLs and site-relative paths ("/...") are accepted.
+     */
+    @Transactional
+    public AuthDtos.UserDto updateProfilePhoto(User current, String avatarUrl) {
+        String url = avatarUrl == null ? "" : avatarUrl.trim();
+        if (!url.isEmpty() && !url.matches("^(https?://|/).+")) {
+            throw new IllegalArgumentException("Photo must be an http(s) URL or start with '/'");
+        }
+        User user = userRepository.findById(current.getId())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        user.setAvatarUrl(url.isEmpty() ? null : url);
+        return toUserDto(userRepository.save(user));
     }
 }
