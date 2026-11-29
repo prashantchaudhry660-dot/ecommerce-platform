@@ -41,6 +41,9 @@ cartly:
     secret: ${JWT_SECRET}
     access-token-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
     refresh-token-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
   admin:
     email: ${ADMIN_EMAIL:admin@passu.com}
     # Required so production never boots with a published default password.
