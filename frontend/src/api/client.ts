@@ -171,6 +171,15 @@ export const api = {
       newAddress?: Partial<Address>;
       paymentMethod: string;
     }) => apiClient.post<Order>('/buyer/checkout', payload).then((res) => res.data),
+    createRazorpayOrder: (orderId: number) =>
+      apiClient.post<{ keyId: string; razorpayOrderId: string; amount: number; currency: string }>(
+        `/buyer/orders/${orderId}/razorpay-order`
+      ).then((res) => res.data),
+    verifyRazorpayPayment: (orderId: number, payload: {
+      razorpay_order_id: string;
+      razorpay_payment_id: string;
+      razorpay_signature: string;
+    }) => apiClient.post<Order>(`/buyer/orders/${orderId}/razorpay-verify`, payload).then((res) => res.data),
     getOrders: (params?: { page?: number; size?: number }) =>
       apiClient.get<PageResponse<Order>>('/buyer/orders', { params }).then((res) => res.data),
     getOrder: (id: number) => apiClient.get<Order>(`/buyer/orders/${id}`).then((res) => res.data),

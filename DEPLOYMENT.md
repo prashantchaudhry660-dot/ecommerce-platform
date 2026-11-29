@@ -19,9 +19,11 @@ The backend is a Spring Boot 3 / Java 17 HTTP service. Vercel can deploy an OCI 
 - `JWT_SECRET`: 64-character hexadecimal key. Generate one with `openssl rand -hex 32`.
 - `ADMIN_PASSWORD`: a unique strong initial administrator password.
 - `FRONTEND_URL`: exact deployed frontend origin, e.g. `https://your-store.vercel.app`.
+- `RAZORPAY_KEY_ID`: Razorpay API key ID (use a test key for initial validation).
+- `RAZORPAY_KEY_SECRET`: matching Razorpay API secret; backend only, never add it to `VITE_*` variables or source control.
 - Optional: `ADMIN_EMAIL`, `ADMIN_NAME`, `DB_POOL_SIZE` (start with 3–5), `JWT_EXPIRATION_MS`, `JWT_REFRESH_EXPIRATION_MS`.
 
-Do not commit real credentials or paste them into GitHub issues. Use Vercel's encrypted environment-variable settings. Do not use `localhost` as the production database host.
+For Razorpay, set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the backend Vercel project's encrypted Environment Variables, then redeploy. Use Razorpay test credentials until test payments are verified. Do not commit real credentials or paste them into GitHub issues. Use Vercel's encrypted environment-variable settings. Do not use `localhost` as the production database host.
 
 ### Frontend connection
 
